@@ -24,5 +24,6 @@ install -m 0755 "$ROOT/packaging/linux/usr-bin-got-player" "$PACKAGE_DIR/usr/bin
 install -m 0644 "$ROOT/packaging/linux/got-player.desktop" \
   "$PACKAGE_DIR/usr/share/applications/got-player.desktop"
 
+mkdir -p "$(dirname "$OUTPUT")"
 dpkg-deb --root-owner-group --build "$PACKAGE_DIR" "$OUTPUT"
 printf 'Local install package created: %s\n' "$OUTPUT"
