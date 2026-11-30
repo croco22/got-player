@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Validate version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -notmatch '^v\d+\.\d+\.\d+$') { throw 'Expected a tag like v1.2.3.' }
+      - name: Test
+        run: dotnet test tests/SimpleDvdPlayer.Tests/SimpleDvdPlayer.Tests.csproj -c Release --nologo
+      - name: Install Inno Setup 7
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          Invoke-WebRequest 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe' -OutFile $installer
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Pyrsys B\.V\.') { throw 'Inno Setup signature verification failed.' }
+          $directory = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          $process = Start-Process $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', "/DIR=`"$directory`"" -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Inno Setup installation failed: $($process.ExitCode)" }
+      - name: Build Windows release
+        shell: pwsh
+        run: |
+          ./packaging/windows/build-release.ps1 -Version ($env:GITHUB_REF_NAME.Substring(1)) -InnoCompiler (Join-Path $env:RUNNER_TEMP 'inno-setup/ISCC.exe')
+          if (!(Test-Path 'artifacts/GoT-Player-Windows-x64-Setup.exe') -or !(Test-Path 'artifacts/GoT-Player-Windows-x64-payload.zip')) { throw 'Windows release files are missing.' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: |
+            artifacts/GoT-Player-Windows-x64-Setup.exe
+            artifacts/GoT-Player-Windows-x64-payload.zip
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build Debian package
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          PACKAGE_VERSION="${GITHUB_REF_NAME#v}" bash run-linux.sh package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
+          path: artifacts/GoT-Player_*_amd64.deb
+          if-no-files-found: error
+
+  release:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --generate-notes

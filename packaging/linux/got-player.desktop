@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GoT-Player für Ruth und Philipp
+Comment=DVD video player
+Exec=got-player
+Icon=applications-multimedia
+Terminal=false
+Categories=AudioVideo;Player;
+StartupNotify=true

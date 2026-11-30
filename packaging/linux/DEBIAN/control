@@ -1,0 +1,10 @@
+Package: got-player
+Version: 1.0.0
+Section: video
+Priority: optional
+Architecture: amd64
+Maintainer: GoT-Player Local Build <got-player@localhost>
+Depends: dotnet-runtime-10.0, libc6 (>= 2.34), libstdc++6, libgcc-s1, libvlc-dev (>= 3.0.0), vlc-plugin-base (>= 3.0.0), vlc-plugin-video-output (>= 3.0.0), libice6, libsm6, libx11-6, libxext6, libxrender1, libxfixes3, libxrandr2, libxcursor1, libxi6, libfontconfig1, libfreetype6
+Description: GoT-Player DVD video player
+ A .NET desktop player with automatic DVD drive detection.
+ The Debian package manager installs the .NET runtime, LibVLC and desktop libraries.

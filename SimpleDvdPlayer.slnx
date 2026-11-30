@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GoTPlayer.Linux/GoTPlayer.Linux.csproj" />
+    <Project Path="src/SimpleDvdPlayer/SimpleDvdPlayer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SimpleDvdPlayer.Tests/SimpleDvdPlayer.Tests.csproj" />
+  </Folder>
+</Solution>
