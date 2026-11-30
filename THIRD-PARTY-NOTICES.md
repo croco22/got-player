@@ -8,20 +8,20 @@ license, copyright-notice and corresponding-source obligations are satisfied.
 ## Playback Engine
 
 - **LibVLCSharp / LibVLCSharp.WinForms 3.10.2**: VideoLAN contributors,
-  LGPL-2.1-or-later. Source: https://code.videolan.org/videolan/LibVLCSharp
+  LGPL-2.1-or-later. Source: <https://code.videolan.org/videolan/LibVLCSharp>
   (3.x branch; use the corresponding release for exact source).
 - **VideoLAN.LibVLC.Windows.GPL 3.0.24**: official VideoLAN native distribution,
   package license GPL-2.0-or-later. This is deliberately the GPL-enabled build;
   it contains DVD navigation and DVD reading plugins absent from the standard
   LGPL-only NuGet package. Package and license declaration:
-  https://www.nuget.org/packages/VideoLAN.LibVLC.Windows.GPL/3.0.24
+  <https://www.nuget.org/packages/VideoLAN.LibVLC.Windows.GPL/3.0.24>
 - LibVLC core and individual codecs/plugins have their own upstream licenses.
   A NuGet package license label does not replace reviewing the licenses of the
   actual bundled components. Source/build information:
-  https://code.videolan.org/videolan/libvlc-nuget and
-  https://www.videolan.org/vlc/download-sources.html
-- DVD libraries: https://www.videolan.org/developers/libdvdnav.html
-  and https://www.videolan.org/developers/libdvdcss.html
+  <https://code.videolan.org/videolan/libvlc-nuget> and
+  <https://www.videolan.org/vlc/download-sources.html>
+- DVD libraries: <https://www.videolan.org/developers/libdvdnav.html>
+  and <https://www.videolan.org/developers/libdvdcss.html>
   Plugin filenames alone do not prove which protection libraries were statically
   linked or their runtime compatibility. No separate libdvdcss binary has been
   acquired by this project, and protected-disc support remains unverified.
@@ -38,8 +38,8 @@ and distribution restrictions for your jurisdiction.
 ## .NET And Windows
 
 The self-contained build includes Microsoft's .NET 10 Windows Desktop runtime.
-.NET runtime source and notices: https://github.com/dotnet/runtime and
-https://github.com/dotnet/winforms. Microsoft .NET components are generally MIT
+.NET runtime source and notices: <https://github.com/dotnet/runtime> and
+<https://github.com/dotnet/winforms>. Microsoft .NET components are generally MIT
 licensed and include third-party dependencies; runtime notice material is
 included under `licenses/`. Review the exact published runtime's notices when
 distributing or updating. Keep the runtime serviced when distributing a

@@ -12,8 +12,8 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Validate version
@@ -35,21 +35,38 @@ jobs:
       - name: Build Windows release
         shell: pwsh
         run: |
-          ./packaging/windows/build-release.ps1 -Version ($env:GITHUB_REF_NAME.Substring(1)) -InnoCompiler (Join-Path $env:RUNNER_TEMP 'inno-setup/ISCC.exe')
-          if (!(Test-Path 'artifacts/GoT-Player-Windows-x64-Setup.exe') -or !(Test-Path 'artifacts/GoT-Player-Windows-x64-payload.zip')) { throw 'Windows release files are missing.' }
-      - uses: actions/upload-artifact@v4
+          ./packaging/windows/build-release.ps1 -Repository $env:GITHUB_REPOSITORY -Version ($env:GITHUB_REF_NAME.Substring(1)) -InnoCompiler (Join-Path $env:RUNNER_TEMP 'inno-setup/ISCC.exe')
+          foreach ($file in @('GoT-Player-Windows-x64-Setup.exe', 'GoT-Player-Windows-x64-Offline-Setup.exe', 'GoT-Player-Windows-x64-payload.zip')) {
+            if (!(Test-Path (Join-Path 'artifacts' $file))) { throw "Windows release file is missing: $file" }
+          }
+      - name: Test Windows installers
+        shell: pwsh
+        run: |
+          foreach ($name in @('GoT-Player-Windows-x64-Setup.exe', 'GoT-Player-Windows-x64-Offline-Setup.exe')) {
+            $directory = Join-Path $env:RUNNER_TEMP ([System.IO.Path]::GetFileNameWithoutExtension($name))
+            $setup = Join-Path $PWD (Join-Path 'artifacts' $name)
+            $process = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$directory`"" -Wait -PassThru
+            if ($process.ExitCode -ne 0) { throw "Installer failed: $name ($($process.ExitCode))" }
+            foreach ($file in @('SimpleDvdPlayer.exe', 'libvlc/win-x64/plugins/access/libdvdnav_plugin.dll', 'libvlc/win-x64/plugins/access/libdvdread_plugin.dll')) {
+              if (!(Test-Path (Join-Path $directory $file))) { throw "Installed file is missing: $file" }
+            }
+            $uninstall = Start-Process (Join-Path $directory 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+            if ($uninstall.ExitCode -ne 0) { throw "Uninstall failed: $name ($($uninstall.ExitCode))" }
+          }
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-release
           path: |
             artifacts/GoT-Player-Windows-x64-Setup.exe
+            artifacts/GoT-Player-Windows-x64-Offline-Setup.exe
             artifacts/GoT-Player-Windows-x64-payload.zip
           if-no-files-found: error
 
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
       - name: Build Debian package
@@ -57,7 +74,7 @@ jobs:
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
           PACKAGE_VERSION="${GITHUB_REF_NAME#v}" bash run-linux.sh package
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-release
           path: artifacts/GoT-Player_*_amd64.deb
@@ -69,7 +86,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: release-assets
           merge-multiple: true

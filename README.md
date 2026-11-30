@@ -57,8 +57,9 @@ built-in defaults for this version and apply automatically on every launch.
 ## Run
 
 For GitHub release downloads and installation, see [INSTALL.md](INSTALL.md).
-Download the small Windows setup and matching self-contained player package
-from the same release into the same folder.
+The small Windows setup downloads the matching player package from a public
+release. The separate offline setup includes everything in one file and works
+with private releases as well.
 
 Open `artifacts/SimpleDvdPlayer-win-x64/SimpleDvdPlayer.exe` after local packaging.
 Keep the entire folder together, especially its `libvlc/win-x64/plugins` directory.

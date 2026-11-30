@@ -1,5 +1,8 @@
 param(
     [Parameter(Mandatory = $true)]
+    [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')]
+    [string]$Repository,
+    [Parameter(Mandatory = $true)]
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+$')]
     [string]$Version,
     [Parameter(Mandatory = $true)]
@@ -21,8 +24,11 @@ try {
     Compress-Archive -Path (Join-Path $staging '*') -DestinationPath $payload -CompressionLevel Optimal -Force
     $hash = (Get-FileHash $payload -Algorithm SHA256).Hash
     $size = (Get-ChildItem $staging -File -Recurse | Measure-Object Length -Sum).Sum
-    & $InnoCompiler "/DAppVersion=$Version" "/DPayloadHash=$hash" "/DPayloadSize=$size" (Join-Path $PSScriptRoot 'setup.iss')
+    $url = "https://github.com/$Repository/releases/download/v$Version/GoT-Player-Windows-x64-payload.zip"
+    & $InnoCompiler "/DAppVersion=$Version" "/DPayloadUrl=$url" "/DPayloadHash=$hash" "/DPayloadSize=$size" (Join-Path $PSScriptRoot 'setup.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Windows installer compilation failed.' }
+    & $InnoCompiler "/DAppVersion=$Version" "/DOfflinePayloadDir=$staging" (Join-Path $PSScriptRoot 'setup.iss')
+    if ($LASTEXITCODE -ne 0) { throw 'Windows offline installer compilation failed.' }
 }
 finally {
     Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
